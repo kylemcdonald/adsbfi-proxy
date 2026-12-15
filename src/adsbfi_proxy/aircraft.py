@@ -354,11 +354,14 @@ def classify_aircraft(
     # Hawker Beechcraft otherwise match business-jet patterns. A turbine
     # descriptor outranks the FAA code, which misses conversions (PA-46 JetPROP).
     descriptor = (short_type or "").strip().upper()
+    # Engine letter of an ICAO airframe descriptor (L2T -> T). Other type fields,
+    # such as TWR for a fixed ground transponder, carry no engine type.
+    engine = descriptor[2] if re.fullmatch(r"[A-Z][1-8C][PJTE]", descriptor) else ""
     if (type_engine_code in {"1", "01", "7", "8", "11"} and not re.fullmatch(r"[LAS][1-8][TJ]", descriptor)) or re.fullmatch(r"[LAS][1-8]P", descriptor):
         return "piston"
     if matches_any(text, TURBOPROP_AIRLINER_PATTERNS):
         return "commercial_turboprop"
-    if type_engine_code == "2" or "T" in short:
+    if type_engine_code == "2" or engine == "T":
         return "turboprop"
     if matches_any(text, TURBOPROP_TEXT_PATTERNS):
         return "turboprop"
@@ -368,7 +371,7 @@ def classify_aircraft(
         return "commercial_jet"
     if matches_any(text, BUSINESS_JET_PATTERNS):
         return "business_jet"
-    if type_engine_code in {"4", "5"} or "J" in short:
+    if type_engine_code in {"4", "5"} or engine == "J":
         if (seat_count is not None and seat_count >= 35) or (weight_class is not None and weight_class >= 3):
             return "commercial_jet"
         if seat_count is not None or weight_class is not None:

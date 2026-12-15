@@ -83,6 +83,16 @@ class AircraftClassificationTests(unittest.TestCase):
         self.assertNotEqual(classify_aircraft(model='B300'), 'commercial_jet')  # King Air model code, not a Boeing designator
         self.assertEqual(classify_aircraft(manufacturer='Cessna Aircraft Company', model='172M (Cessna)'), 'piston')
 
+    def test_ground_transponders_are_not_turboprops(self):
+        # kylemcdonald/adsbfi-proxy#7: ground stations (TWR -> T0-, GND -> V0-). The leading
+        # T is the tiltrotor type letter, not the engine letter.
+        for kwargs in [dict(icao_type='TWR', short_type='T0-'), dict(icao_type='GND', short_type='V0-')]:
+            with self.subTest(**kwargs):
+                self.assertEqual(classify_aircraft(**kwargs), 'unknown')
+        self.assertEqual(classify_aircraft(icao_type='B350', short_type='L2T'), 'turboprop')
+        self.assertEqual(classify_aircraft(manufacturer='CESSNA', model='525C', icao_type='C25C', short_type='L2J'), 'business_jet')
+        self.assertEqual(classify_aircraft(short_type='L2J'), 'unknown_jet')
+
     def test_type_table_descriptor_replaces_stale_registry_descriptor(self):
         # kylemcdonald/adsbfi-proxy#2: reused registrations keep the old aircraft's descriptor.
         self.assertEqual(designator_airframe('L1P', 'L2T'), 'L2T')
