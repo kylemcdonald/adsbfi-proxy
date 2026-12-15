@@ -83,6 +83,18 @@ class AircraftClassificationTests(unittest.TestCase):
         self.assertNotEqual(classify_aircraft(model='B300'), 'commercial_jet')  # King Air model code, not a Boeing designator
         self.assertEqual(classify_aircraft(manufacturer='Cessna Aircraft Company', model='172M (Cessna)'), 'piston')
 
+    def test_erj_variant_suffixes_are_airliners(self):
+        # kylemcdonald/adsbfi-proxy#6: EMB-135KL is the ERJ 140LR, not a Legacy.
+        for model, icao in [
+            ('EMB-135KL', 'E135'), ('EMB-135KE', 'E135'), ('EMB-135LR', 'E135'),
+            ('EMB-135ER', 'E135'), ('EMB-145LR', 'E145'), ('EMB-145XR', 'E45X'),
+        ]:
+            with self.subTest(model=model):
+                self.assertEqual(classify_aircraft(manufacturer='EMBRAER', model=model, icao_type=icao), 'commercial_jet')
+        for model, icao in [('EMB-135BJ', 'E35L'), ('EMB-135BJ', None), ('EMB-135BJ LEGACY 650', None)]:
+            with self.subTest(model=model, icao=icao):
+                self.assertEqual(classify_aircraft(manufacturer='EMBRAER', model=model, icao_type=icao), 'business_jet')
+
     def test_type_table_descriptor_replaces_stale_registry_descriptor(self):
         # kylemcdonald/adsbfi-proxy#2: reused registrations keep the old aircraft's descriptor.
         self.assertEqual(designator_airframe('L1P', 'L2T'), 'L2T')

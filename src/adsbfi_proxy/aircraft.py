@@ -83,8 +83,10 @@ AIRLINER_PATTERNS = (
     r"\b(?:DC|MD)\s?(?:8|9|10|11|8[0-9]|9[0-9])\b",
     r"\b(?:E|EJET)\s?(?:170|175|190|195)(?:\s?E2)?\b",
     r"\bERJ\s?(?:135|140|145|170|175|190|195)\b",
-    r"\bEMB\s?135(?!\s?(?:BJ|KL|LEGACY))\b",
-    r"\bEMB\s?(?:145|170|175|190|195)\b",
+    # FAA models carry variant letters: EMB-135KL is the ERJ 140LR, EMB-145XR an ERJ 145.
+    # Only EMB-135BJ is the Legacy business jet.
+    r"\bEMB\s?135(?!\s?(?:BJ|LEGACY))(?:[A-Z]{2})?\b",
+    r"\bEMB\s?(?:145|170|175|190|195)(?:[A-Z]{2})?\b",
     r"\bEMBRAER\b.*\b(?:145|170|175|190|195)\b",
     r"\bCRJ\s?(?:100|200|440|550|700|701|702|705|850|900|1000)\b",
     r"\bREGIONAL\s?JET\b",
@@ -129,7 +131,7 @@ BUSINESS_JET_PATTERNS = (
     r"\bLEGACY\s?(?:450|500|600|650)\b",
     r"\bEMBRAER\b.*\bLEGACY\b",
     r"\bPRAETOR\b",
-    r"\bEMB\s?135\s?(?:BJ|KL)\b",
+    r"\bEMB\s?135\s?BJ\b",
     r"\bHONDAJET\b",
     r"\bHA\s?420\b",
     r"\bECLIPSE\s?(?:500|550)\b",
